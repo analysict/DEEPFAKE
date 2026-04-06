@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SÉCURITÉ SYSTÈME : COMPROMISE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+        /* CONFIGURATION DE BASE */
+        :root {
+            --g: #00ff41;
+            --gd: #00aa2a;
+            --gk: #001a05;
+            --r: #ff0033;
+            --o: #ff6600;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: var(--g);
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* EFFETS DE FOND (SCANLINES & VIGNETTE) */
+        #scanlines {
+            position: fixed; inset: 0; z-index: 500; pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 255, 65, .02) 3px, rgba(0, 255, 65, .02) 4px);
+        }
+        #vig {
+            position: fixed; inset: 0; z-index: 499; pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.9) 100%);
+        }
+
+        /* FLASH & GLITCH */
+        #flash { position: fixed; inset: 0; background: var(--r); opacity: 0; z-index: 600; pointer-events: none; }
+        #wflash { position: fixed; inset: 0; background: #fff; opacity: 0; z-index: 601; pointer-events: none; }
+
+        /* ÉCRANS */
+        .screen {
+            position: fixed; inset: 0; display: none; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 10;
+        }
+        .active { display: flex; }
+
+        /* CANVAS MATRIX */
+        #mc { position: fixed; inset: 0; z-index: 0; opacity: 0.4; }
+
+        /* --- ÉCRAN 1 : BOOT --- */
+        #sb { background: rgba(0,0,0,0.95); align-items: flex-start; justify-content: flex-end; padding: 50px; }
+        .blog { width: 100%; max-width: 800px; }
+        .bl { font-size: 1.1rem; margin-bottom: 5px; opacity: 0; transform: translateX(-10px); transition: 0.2s; }
+        .bl.vis { opacity: 1; transform: none; }
+        .bl .pre { color: var(--gd); margin-right: 15px; }
+        .bl.danger { color: var(--r); font-weight: bold; animation: pulse 0.5s infinite alternate; }
+        @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+        /* --- ÉCRAN 2 : HACK --- */
+        #sh { flex-direction: row; align-items: stretch; padding: 0; background: #000; }
+        .hp { flex: 1; border: 1px solid #0a1a0a; padding: 20px; overflow: hidden; display: flex; flex-direction: column; }
+        .hpt { font-family: 'Orbitron'; font-size: 10px; color: var(--gd); border-bottom: 1px solid #111; padding-bottom: 5px; margin-bottom: 10px; }
+        .hl { font-size: 12px; margin-bottom: 2px; color: var(--gd); white-space: nowrap; }
+        .hl.re { color: var(--r); }
+        .hc { flex: 0 0 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid #111; border-right: 1px solid #111; }
+        .hpct { font-family: 'Orbitron'; font-size: 60px; font-weight: 900; color: var(--r); text-shadow: 0 0 20px var(--r); }
+
+        /* --- ÉCRAN 3 : CHOC --- */
+        #ssk { text-align: center; background: #000; padding: 40px; gap: 20px; }
+        .stit { font-family: 'Orbitron'; font-size: 2.5rem; color: var(--r); text-shadow: 0 0 30px var(--r); margin: 20px 0; }
+        .ssub { font-size: 1.3rem; max-width: 800px; line-height: 1.6; color: #ccc; }
+        .ssub span { color: var(--r); font-weight: bold; }
+        .sfbox { background: rgba(0,255,65,.05); border: 1px solid var(--gd); padding: 20px; margin-top: 20px; border-radius: 5px; }
+        
+        button {
+            background: transparent; color: var(--g); border: 1px solid var(--g); 
+            padding: 15px 30px; font-family: 'Orbitron'; cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: var(--g); color: #000; box-shadow: 0 0 20px var(--g); }
+
+    </style>
+</head>
+<body>
+
+    <div id="scanlines"></div>
+    <div id="vig"></div>
+    <div id="flash"></div>
+    <div id="wflash"></div>
+    <canvas id="mc"></canvas>
+
+    <div class="screen active" id="sb">
+        <div class="blog" id="blog"></div>
+    </div>
+
+    <div class="screen" id="sh">
+        <div class="hp" id="pl"><div class="hpt">// TRAFFIC_LOG</div></div>
+        <div class="hc">
+            <div style="font-family:'Orbitron'; font-size:12px; margin-bottom:10px;">EXTRACTION</div>
+            <div class="hpct" id="hpct">0%</div>
+            <div id="hst" style="color:var(--o); font-size:10px; margin-top:10px; letter-spacing:2px;">INTRUSION ACTIVE</div>
+        </div>
+        <div class="hp" id="pr"><div class="hpt">// TARGET_FILES</div></div>
+    </div>
+
+    <div class="screen" id="ssk">
+        <div style="font-size: 80px;">⚠️</div>
+        <h1 class="stit">VOTRE SYSTÈME EST VULNÉRABLE.</h1>
+        <p class="ssub">En cliquant sur un simple lien, vous venez de simuler une <span>compromission totale</span> de vos données : localisation, contacts, mots de passe et fichiers privés.</p>
+        <div class="sfbox">
+            <p><strong>Ceci est une simulation pédagogique.</strong><br>Aucune donnée n'a été réellement collectée ou transmise.<br>L'objectif est de montrer la rapidité d'une cyberattaque par IA.</p>
+        </div>
+        <button onclick="location.reload()">RECOMMENCER LA SIMULATION</button>
+    </div>
+
+    <script>
+        // MATRIX EFFECT
+        const mc = document.getElementById('mc'), mctx = mc.getContext('2d');
+        let cols, drops;
+        function im(){ 
+            mc.width = window.innerWidth; mc.height = window.innerHeight;
+            cols = Math.floor(mc.width/15); drops = Array(cols).fill(1);
+        }
+        function dm(){
+            mctx.fillStyle = 'rgba(0,0,0,.05)'; mctx.fillRect(0,0,mc.width,mc.height);
+            mctx.fillStyle = '#0f0'; mctx.font = '15px monospace';
+            drops.forEach((y,i) => {
+                const txt = String.fromCharCode(Math.random()*128);
+                mctx.fillText(txt, i*15, y*15);
+                if(y*15 > mc.height && Math.random() > .975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        im(); setInterval(dm, 33); window.onresize = im;
+
+        // UTILS
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const flash = () => {
+            const f = document.getElementById('flash');
+            f.style.opacity = '0.8';
+            setTimeout(() => f.style.opacity = '0', 100);
+        }
+
+        // SEQUENCE
+        async function run() {
+            const blog = document.getElementById('blog');
+            const lines = [
+                {p:"[SYS]", m:"Initialisation bypass..."},
+                {p:"[NET]", m:"Connexion serveur distant établie."},
+                {p:"[DNS]", m:"Cible identifiée : Utilisateur local"},
+                {p:"[SQL]", m:"Injection réussie sur table 'users'"},
+                {p:"[WARN]", m:"Pare-feu Windows ignoré.", type:"danger"},
+                {p:"[DATA]", m:"Accès au dossier /Documents/", type:"danger"},
+                {p:"[KEY]", m:"Keylogger activé.", type:"danger"},
+                {p:"[ALERT]", m:"EXTRACTION EN COURS...", type:"danger"}
+            ];
+
+            for(let l of lines) {
+                await sleep(500 + Math.random()*500);
+                const div = document.createElement('div');
+                div.className = `bl ${l.type || ''}`;
+                div.innerHTML = `<span class="pre">${l.p}</span><span class="msg">${l.m}</span>`;
+                blog.appendChild(div);
+                setTimeout(() => div.classList.add('vis'), 10);
+                if(l.type === "danger") flash();
+            }
+
+            await sleep(1000);
+            document.getElementById('sb').classList.remove('active');
+            document.getElementById('sh').classList.add('active');
+
+            // HACK ANIMATION
+            let pct = 0;
+            const hInterval = setInterval(() => {
+                pct += Math.floor(Math.random()*3)+1;
+                if(pct > 100) pct = 100;
+                document.getElementById('hpct').innerText = pct + "%";
+                
+                // Add fake logs
+                const pl = document.getElementById('pl');
+                const pr = document.getElementById('pr');
+                if(Math.random() > 0.7) {
+                    const l = document.createElement('div'); l.className = "hl";
+                    l.innerText = "> GET /crypt/key_" + Math.random().toString(16).slice(2,8);
+                    pl.appendChild(l);
+                }
+                if(Math.random() > 0.8) {
+                    const l = document.createElement('div'); l.className = "hl re";
+                    l.innerText = "> EXTRACTION: photo_" + Math.floor(Math.random()*100) + ".jpg";
+                    pr.appendChild(l);
+                    if(Math.random() > 0.5) flash();
+                }
+
+                if(pct === 100) {
+                    clearInterval(hInterval);
+                    setTimeout(() => {
+                        document.getElementById('sh').classList.remove('active');
+                        document.getElementById('ssk').classList.add('active');
+                    }, 1000);
+                }
+            }, 80);
+        }
+
+        window.onload = () => setTimeout(run, 1000);
+    </script>
+</body>
+</html>
